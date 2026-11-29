@@ -2,8 +2,9 @@
 
 # Address Verification Assistant for Pakistani Deliveries
 
-# **Project 3: AI Product MVP · Week 9: LLMs and Prompt Engineering** 
+# Week 9: LLMs and Prompt Engineering** 
  Introduction to Applied AI
+
 **Team:** Fahad · Umar · Najeeb
 
 Pakistani addresses are a major cause of failed deliveries. Our assistant reads the address a customer typed (English, Urdu script or Roman Urdu), checks that the **five required parts** are present (house number, street, area, city, phone), asks **only** for what is missing, and returns structured JSON with a `missing_fields` list that a checkout or courier system can read.
