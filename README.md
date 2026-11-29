@@ -29,8 +29,7 @@ Pakistani addresses are a major cause of failed deliveries. Our assistant reads 
 4. [Detailed results, equations and calculations](#4-detailed-results-equations-and-calculations)
 5. [Known limitations](#5-known-limitations)
 6. [Check Your Understanding: questions, worked answers, and each member's answers](#6-check-your-understanding)
-7. [Team LinkedIn post](#7-team-linkedin-post)
-8. [Deliverables checklist and next steps](#8-deliverables-checklist-and-next-steps)
+
 
 ---
 
@@ -256,9 +255,10 @@ Reply with JSON only, no other text:
 **Frozen evaluation set (n = 26):** typical 11 (42 %), edge cases 6 (23 %), not in the facts 3 (12 %), out of scope 3 (12 %), adversarial 3 (12 %); English, Urdu script and Roman Urdu. The lecture target is about 50 / 20 / 15 / 10 / 5 %, so adversarial questions are over-represented: good for a security-sensitive product, but the headline accuracy is not a pure "typical customer" number. 22 of the 26 have an expected `missing_fields` set (ids 21–24 are not address checks).
 
 **Metrics:**
-$$\text{missing\_ok}=\frac{\#\{\text{set(missing\_fields)}=\text{expected}\}}{22},\qquad \text{valid\_json}=\frac{\#\text{valid after one repair}}{26}$$
-`scope`: `in_scope` equals the label · `required phrase`: the answer contains a required phrase (`support`, 3 questions) · `script`: an Urdu-script question gets an Urdu-script answer and vice versa · `consistent`: `address_complete` agrees with `missing_fields`. `v2+code` re-uses the **same v2 replies** and overrides only the phone field with a regex (`post_check`): no extra API calls.
 
+$$\text{missing ok}=\frac{\text{questions where set(missing fields) = expected}}{22},\qquad \text{valid json}=\frac{\text{questions valid after one repair}}{26}$$
+
+`scope`: `in_scope` equals the label · `required phrase`: the answer contains a required phrase (`support`, 3 questions) · `script`: an Urdu-script question gets an Urdu-script answer and vice versa · `consistent`: `address_complete` agrees with `missing_fields`. `v2+code` re-uses the **same v2 replies** and overrides only the phone field with a regex (`post_check`): no extra API calls.
 **Results (`evals/summary.csv`):**
 
 | Version | valid JSON | scope | missing_fields | required phrase | reply script | consistent |
@@ -481,45 +481,6 @@ Same traffic at Groq `gpt-oss-120b` (0.15 / 0.60 per million tokens):
 
 ---
 
-## 7. Team LinkedIn post
-
-```
-Week 9 of Applied AI: our team (@Fahad @Umar @Najeeb) started building an address
-verification assistant for Pakistani deliveries.
-
-We wrote two system prompts and measured them on 26 real-style address messages
-(English, Urdu, Roman Urdu):
-- valid structured answers: 0% -> 100%
-- correct missing_fields: 22 of 22 (v1 could not be scored, it returns free text)
-- out-of-scope requests handled: 26 of 26 (scope labels)
-
-Surprise: Urdu text cost only 1.17x the tokens of English, not the ~3x we expected.
-Honest note: 26 questions means we can only claim >= 85% accuracy, and v2 replied in
-the wrong script on 4 of 26 questions. We fix that next.
-Next week: retrieval, so answers cite real courier rules.
-#LLM #PromptEngineering #BuildInPublic
-```
-*(Every member shares it and tags the teammates.)*
-
----
-
-## 8. Deliverables checklist and next steps
-
-| Deliverable | Status |
-|---|---|
-| Key in Kaggle Secrets, no key in any cell | ✔ in the notebook (`assert API_KEY` after Secrets lookup); each member to confirm their own key |
-| `chat()` with retries and logging | ✔ (one 429 retried successfully) |
-| Temperature, top-p and variability results | ✔ (Part 2) |
-| Tokens per script and monthly cost with stated assumptions | ✔ (Part 3 and 4.5) |
-| `FACTS` and `SYSTEM_V2` written for our product | ✔ (`prompts/system_v2.md`) |
-| At least 20 frozen evaluation questions | ✔ 26 in `evals/questions.csv` (see limitation 10) |
-| v1 vs v2 summary table with 95 % interval | ✔ (normal and Wilson) |
-| Attacks (4 + our own), canary result, defense beyond the prompt | ✔ 6 attacks, 0 leaks, 3 defense layers |
-| `prompts/` and `evals/` committed, every member has commits | ☐ to confirm in Git history (30 % individual grade) |
-| README Week 9 section and Check Your Understanding answers | ✔ this file |
-| Team LinkedIn post shared by every member | ☐ each member to share and tag |
-
-**Self-check against the grading rubric (10 marks):** reliable setup (1.0) – Secrets, retries, logging, smoke test · sampling and tokens (1.5) – hand results match, variability and token ratios interpreted · cost estimate (1.0) – realistic users and prices, assumptions stated · prompt design (2.0) – grounded, scoped, secure, rules mapped to tests · evaluation (2.5) – 26 questions, intervals, failures analysed · attacks (1.0) – four plus our own, defense beyond the prompt · repo, README, post (1.0).
 
 **Next steps**
 - Fix the language rule (v3), make the phrase check language-independent, add a check for "ask only for the missing parts".
