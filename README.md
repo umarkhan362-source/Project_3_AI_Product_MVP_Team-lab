@@ -1,7 +1,6 @@
 # Project_3_AI_Product_MVP_Team-lab
 
 # Address Verification Assistant for Pakistani Deliveries
-# Address Verification Assistant for Pakistani Deliveries
 
 **Project 3: AI Product MVP · Week 9: LLMs and Prompt Engineering** · Introduction to Applied AI
 **Team:** Fahad · Umar · Najeeb
