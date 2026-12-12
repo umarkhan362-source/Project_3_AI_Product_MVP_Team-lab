@@ -1,0 +1,7 @@
+metric,k,n,p,normal_pm,wilson_low,wilson_high
+valid_json,49,49,1.0,0.0,0.927,1.0
+facts_ok,20,21,0.952,0.091,0.773,0.992
+cited_right_source,35,40,0.875,0.102,0.739,0.945
+refused_correctly,9,9,1.0,0.0,0.701,1.0
+missing_ok,39,40,0.975,0.048,0.871,0.996
+script_ok,48,49,0.98,0.04,0.893,0.996

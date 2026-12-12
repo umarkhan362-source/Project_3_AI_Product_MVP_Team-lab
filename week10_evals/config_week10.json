@@ -1,0 +1,12 @@
+{
+  "chunk_size": 800,
+  "overlap": 150,
+  "top_k": 4,
+  "embedder": "minilm",
+  "n_chunks": 28,
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "staff_only": [
+    "rider_guidelines.md"
+  ]
+}
