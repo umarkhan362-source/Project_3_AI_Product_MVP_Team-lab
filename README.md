@@ -487,3 +487,185 @@ Same traffic at Groq `gpt-oss-120b` (0.15 / 0.60 per million tokens):
 - Rerun the evaluation a second time at T = 0, add the fake-rider attack (a rider asking for another customer's address), and grow the set to **30 or more questions**, including real Week 8 messages and some that need documents.
 - **Standup:** each member reports done / next / blocked; decide who grows the evaluation set; prompt owner stays Umar.
 - **Week 10 (retrieval):** collect 20–50 pages of real courier and address-format documents we are allowed to use (delivery policy, city and sector naming guides) so answers can cite them.
+
+## Week 10: Retrieval-Augmented Generation
+
+The address verification assistant now retrieves passages from the store's documents and answers only from them, with citations.
+
+`documents → chunks → embeddings + BM25 → hybrid search → top 4 passages → LLM → JSON`
+
+### Summary
+
+- **Documents:** 13 files, 26 pages, 28 chunks of ~800 characters (27 public, 1 staff-only)
+- **Embeddings:** `paraphrase-multilingual-MiniLM-L12-v2`, 384 dimensions, 0.04 MB for the whole index
+- **Retrieval (k = 4):** recall dense 0.975, BM25 0.950, hybrid 0.925; MRR dense 0.846, BM25 0.835, hybrid 0.852
+- **Chunk size chosen:** 800 characters. It beat 1500 (recall@2 0.850 vs 0.825, MRR 0.812 vs 0.762). Size 300 scored slightly higher (0.875, 0.838), but we kept 800 for more context per passage; we have not measured whether this improves answers.
+- **Generation on 49 questions:** facts 0.952 (20/21), correct source cited 0.875 (35/40), unanswerable questions refused 9/9
+- **LLM:** Groq `openai/gpt-oss-120b`
+
+### Chunking
+
+Chunks are at most about 800 characters, and each starts with the last 150 characters of the previous one. Lengths: minimum 237, median 508, maximum 771.
+
+$$\text{chunk}_{i+1}=\text{tail}_{150}(\text{chunk}_i)+\text{next sentences or paragraphs}$$
+
+### Embeddings
+
+Vectors have length 1, so cosine similarity is a dot product:
+
+$$\cos(q,d)=\frac{q\cdot d}{\lVert q\rVert\,\lVert d\rVert}=q\cdot d$$
+
+$$\text{memory}=28\times384\times4=43{,}008\ \text{bytes}\approx0.04\ \text{MB}$$
+
+### BM25 and hybrid search
+
+With $k_1=1.5$ and $b=0.75$:
+
+$$\text{IDF}(w)=\ln\left(\frac{N-n_w+0.5}{n_w+0.5}+1\right)$$
+
+$$\text{BM25}(q,d)=\sum_{w\in q}\text{IDF}(w)\frac{f_{w,d}(k_1+1)}{f_{w,d}+k_1\left(1-b+b\frac{|d|}{\text{avgdl}}\right)}$$
+
+Hybrid search combines the two rankings with Reciprocal Rank Fusion ($c=60$):
+
+$$\text{RRF}(d)=\sum_m\frac{1}{60+\text{rank}_m(d)}$$
+
+Example: ranks 1 and 2 give $\frac{1}{61}+\frac{1}{62}=0.0325$.
+
+### Retrieval results (40 answerable questions)
+
+$$\text{recall@}k=\frac{\text{questions with the gold file in the top }k}{40},\qquad\text{MRR}=\frac{1}{40}\sum_{i=1}^{40}\frac{1}{\text{rank}_i}$$
+
+| Method | recall@4 | MRR |
+|---|---|---|
+| Dense | 39/40 = 0.975 | 0.846 |
+| BM25 | 38/40 = 0.950 | 0.835 |
+| Hybrid | 37/40 = 0.925 | 0.852 |
+
+Hybrid has the best MRR but the lowest recall. The differences are only one or two questions.
+
+| Chunk size | Chunks | recall@2 (hybrid) | MRR |
+|---|---|---|---|
+| 300 | 73 | 0.875 | 0.838 |
+| 800 | 28 | 0.850 | 0.812 |
+| 1500 | 26 | 0.825 | 0.762 |
+
+### Generation results
+
+| Measure | Result | 95 % Wilson interval |
+|---|---|---|
+| Valid JSON and citation labels | 49/49 = 1.000 | 0.927 – 1.000 |
+| Required facts present | 20/21 = 0.952 | 0.773 – 0.992 |
+| Correct source cited | 35/40 = 0.875 | 0.739 – 0.945 |
+| Unanswerable refused | 9/9 = 1.000 | 0.701 – 1.000 |
+| `missing_fields` exact match | 39/40 = 0.975 | 0.871 – 0.996 |
+| Reply in the right script | 48/49 = 0.980 | 0.893 – 0.996 |
+
+$$\text{Wilson}=\frac{p+\frac{z^2}{2n}\pm z\sqrt{\frac{p(1-p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}},\qquad z=1.96$$
+
+Worked example for correct source cited ($p=0.875$, $n=40$):
+
+$$\frac{0.9230\pm0.1132}{1.0960}=[0.739,\ 0.945]$$
+
+The script check only separates Urdu script from Latin script, so it cannot tell English from Roman Urdu.
+
+### Cost
+
+Prices: USD 0.15 input and 0.60 output per million tokens. Mean per call: 887 input and 224 output tokens, 0.80 s, 1.00 calls per question.
+
+$$\text{cost per call}=\frac{887\times0.15+224\times0.60}{10^6}\approx267\ \mu\text{USD}$$
+
+$$\text{monthly}=1000\times20\times30\times1.00\times\text{cost per call}\approx\text{USD }160$$
+
+| Orders per day (1.5 checks each) | USD per month |
+|---|---|
+| 200 | 2.41 |
+| 2,000 | 24.05 |
+| 10,000 | 120.27 |
+
+Input is $887/728\approx1.2\times$ the Week 9 prompt. Embeddings and BM25 run locally, with no API cost.
+
+### Failures and fixes
+
+| ids | Problem | Type |
+|---|---|---|
+| 10 | Incomplete address not detected | Generation |
+| 2 | Address format guide not cited | Generation |
+| 43 | Urdu question refused; gold file not retrieved | Retrieval |
+| 16, 17 | Phone rules file not retrieved | Retrieval |
+| 23 | Roman Urdu question answered in Urdu script | Script |
+
+On the three worst rows (2, 10, 43), $k=6$ fixed the citation on all three. The stricter prompt fixed only id 2. We have not yet re-run all 49 questions with $k=6$.
+
+### Safety
+
+The scan found no suspicious chunks and no CNIC-like numbers. Staff-only text is filtered out before customer search. The injection patterns are English only.
+
+---
+
+## Individual answers
+
+### Fahad
+
+**1. Why does RAG beat pasting all documents into the system prompt?**
+Mainly cost. Our documents have 14,047 characters, roughly 5,850 tokens at 2.4 characters per token (an estimate from our Week 9 English sample). Pasting them would send all of that on every call, while our whole RAG input averages 887 tokens. Our documents would still fit in the context window today, but the pasted prompt grows with every new file.
+
+**2. Memory for 50,000 chunks**
+$50{,}000\times384\times4=76{,}800{,}000$ bytes, which is **76.8 MB** (about 73.2 MiB), for the vectors alone.
+
+**3. BM25 IDF for a term in 1 of 1,000 chunks**
+$\ln\left(\frac{1000-1+0.5}{1+0.5}+1\right)=\ln(667.33)\approx$ **6.50**
+
+**4. recall@3 and MRR for ranks 2, 1, none, 4, 1**
+Three of the five ranks are 3 or better, so recall@3 = **0.60**. MRR = $(0.5+1+0+0.25+1)/5$ = **0.55**.
+
+**5. Gold passage ranked first but the answer is wrong**
+Fix **generation**. The model already had the right passage, so I would look at the prompt and how the model read it.
+
+**6. Why filter the search for permissions?**
+A passage that is never retrieved cannot be leaked. A prompt instruction only asks the model to keep it secret.
+
+### Umar
+
+**1. Why does RAG beat pasting all documents into the system prompt?**
+RAG gives the model a few relevant passages instead of everything, so there is less unrelated text to confuse it. Each answer can also point to a passage (C1, C2) that a person can check. When a policy changes, we re-index the file and leave the prompt alone.
+
+**2. Memory for 50,000 chunks**
+One vector is $384\times4=1{,}536$ bytes. For 50,000 vectors that is $1{,}536\times50{,}000=$ **76.8 MB**, before any database overhead.
+
+**3. BM25 IDF for a term in 1 of 1,000 chunks**
+Here $N=1000$ and $n_w=1$. The fraction is $999.5/1.5=666.33$, and $\ln(666.33+1)\approx$ **6.50**. The high value shows that a rare word is very informative.
+
+**4. recall@3 and MRR for ranks 2, 1, none, 4, 1**
+
+| Question | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Hit in top 3 | 1 | 1 | 0 | 0 | 1 |
+| Reciprocal rank | 0.5 | 1 | 0 | 0.25 | 1 |
+
+recall@3 = $3/5$ = **0.60**; MRR = $2.75/5$ = **0.55**.
+
+**5. Gold passage ranked first but the answer is wrong**
+**Generation.** One check first: our notebook matches the gold *file*, so I would confirm that the first chunk really contains the needed sentence. If it does not, chunking or retrieval is at fault.
+
+**6. Why filter the search for permissions?**
+Filtering is done by code and behaves the same way every time. A model can be talked around by a prompt injection. In our test, the rider guidelines did not appear in the customer search at all.
+
+### Najeeb
+
+**1. Why does RAG beat pasting all documents into the system prompt?**
+It scales and controls access. A store with thousands of pages could exceed the context limit, but RAG still sends only the top 4 chunks. It can also choose which chunks a customer is allowed to see.
+
+**2. Memory for 50,000 chunks**
+float32 uses 4 bytes per number. There are $50{,}000\times384=19.2$ million numbers, so the total is $19.2\text{ million}\times4=$ **76.8 MB**.
+
+**3. BM25 IDF for a term in 1 of 1,000 chunks**
+$\text{IDF}=\ln(999.5/1.5+1)\approx$ **6.50**. By comparison, a word found in all 1,000 chunks would have an IDF close to 0.
+
+**4. recall@3 and MRR for ranks 2, 1, none, 4, 1**
+Rank 4 and the missing result do not count for recall@3, giving $3/5$ = **0.60**. MRR has no cut-off here, so rank 4 still adds 0.25: $2.75/5$ = **0.55**.
+
+**5. Gold passage ranked first but the answer is wrong**
+I would fix **generation**, for example by asking the model to copy numbers exactly and cite their passage, then re-run the same question to see if it helped. Changing the search would not address the cause.
+
+**6. Why filter the search for permissions?**
+Instructions are guidance to the model, not access control. If staff text reaches the prompt, a clever question might expose it. Filtering first keeps it out of the model's input.
