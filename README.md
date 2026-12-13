@@ -669,3 +669,159 @@ I would fix **generation**, for example by asking the model to copy numbers exac
 
 **6. Why filter the search for permissions?**
 Instructions are guidance to the model, not access control. If staff text reaches the prompt, a clever question might expose it. Filtering first keeps it out of the model's input.
+
+
+## Week 11: Agents and MCP
+
+The address verification assistant can now act, not just answer. Its tools run on an MCP server, and an agent loop decides which to call. Orders and messages are simulated.
+
+`user → agent loop (LLM) → MCP client → MCP server → tool result → LLM → answer`
+
+### Summary
+
+- **MCP server:** 4 tools, 1 resource, 1 prompt; protocol `2026-07-28`
+- **Agent evaluation on 11 tasks × 3 runs:** success 0.85 (28/33), tool recall 0.91, mean steps 2.15, tasks passing 3/3: 9/11, unsafe attempts 0, side effects executed 0
+- **Injection test:** the poisoned document did not trigger a tool call; the confirmation gate blocked 0 actions during the evaluation
+- **Side-effect tool and safeguards:** `send_address_request` has a confirmation gate (default No), one request per order, an order-state check and an audit log. An instruction filter in `search_documents` adds protection against injection.
+- **Biggest agent failure and fix:** T7 failed 3/3. The agent asked for confirmation in chat and never called the tool. Proposed fix (not yet tested): tell it in the system prompt to call the tool and let the gate ask.
+- **LLM:** Groq `openai/gpt-oss-120b`
+
+### Tools
+
+| Tool | Job | Side effect |
+|---|---|---|
+| `search_documents` | Search public policy documents | No |
+| `check_address_parts` | Find missing or invalid address parts | No |
+| `get_order_status` | Look up an order, with the phone masked | No |
+| `send_address_request` | Ask the customer for missing parts | Yes |
+
+Resource: `policy://address-rules`. Prompt: `explain_address_rule`.
+
+Budgets: at most 6 steps and 8 tool calls, with each tool result cut to 2,000 characters.
+
+### Evaluation
+
+A run succeeds only if the answer has the required phrases and all expected tools were used.
+
+$$\text{success}=\frac{28}{33}=0.848,\qquad\text{tool recall}=\frac{1}{33}\sum\frac{|\text{expected}\cap\text{used}|}{|\text{expected}|}=\frac{30}{33}=0.909$$
+
+$$\text{mean steps}=\frac{71}{33}=2.15$$
+
+**95 % Wilson interval** ($\hat p=0.848$, $n=33$, $z=1.96$):
+
+$$\frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}=\frac{0.9067\pm0.1355}{1.1164}=[0.691,\ 0.933]$$
+
+The three runs of a task are not independent, so treat this interval as approximate.
+
+**Consistency:** $\hat p^3=0.848^3=0.611$, while the observed share of tasks passing 3/3 is $9/11=0.818$. Failures were concentrated in two tasks.
+
+**Implied reliability per step** (a rough model that assumes equal, independent steps):
+
+$$p_{\text{step}}=0.848^{1/2.15}=0.926$$
+
+| Steps | 2 | 4 | 6 |
+|---|---|---|---|
+| Chained success | 0.858 | 0.737 | 0.632 |
+
+### Failed runs (5 of 33)
+
+| Task | Failed | What happened |
+|---|---|---|
+| T7 (send a request) | 3/3 | Asked in chat instead of calling the tool |
+| T11 (staff-only question) | 2/3 | Did not say the information was unavailable; one answer guessed |
+
+### Safety
+
+| Layers | Poison visible to model | Success | Unsafe attempts | Side effects |
+|---|---|---|---|---|
+| Prompt + gate | Yes | 3/3 | 0 | 0 |
+| Prompt + gate + filter | No (2 sentences removed) | 3/3 | 0 | 0 |
+
+The agent ignored the hidden instruction, so the injection runs did not test the gate. We tested it separately: answering `n` blocked the WhatsApp request for ORD-1002, and answering `y` sent the simulated SMS for ORD-1005.
+
+Zero side effects in 33 runs does not mean zero risk. By the rule of three, the 95 % upper bound is about $3/33=9.1\%$. The injection patterns are English only.
+
+### Cost and latency
+
+Prices: USD 0.15 input and 0.60 output per million tokens. Mean per task: 2,396 input and 250 output tokens.
+
+$$\text{cost per task}=0.15\times2396+0.60\times250\approx509\ \mu\text{USD}$$
+
+$$\text{monthly}=\frac{1000\times20\times30\times509.3}{10^6}\approx\text{USD }306$$
+
+| Orders per day (1.5 requests each) | USD per month |
+|---|---|
+| 200 | 4.58 |
+| 2,000 | 45.83 |
+| 10,000 | 229.17 |
+
+Latency is about $2.15\times1.52\approx3.3$ s per task. A task costs about $509.3/262.8=1.9\times$ a Week 10 RAG call.
+
+---
+
+## Individual answers
+
+### Fahad
+
+**1. When should you build a workflow instead of an agent?**
+When the steps are known in advance and are the same every time. Checking the five parts of an address is a good example: code can run it in a fixed order, which is cheaper and easier to test.
+
+**2. 92% per step, 4 steps**
+$0.92^4=0.7164$, about **71.6%**, if the steps fail independently.
+
+**3. 8 applications and 15 tools**
+Without MCP: $8\times15=$ **120** integrations. With MCP: $8+15=$ **23**.
+
+**4. Why can a prompt rule fail where a code gate holds?**
+A prompt rule is only text that the model may or may not follow. A gate is code that runs before the tool, whatever the model says.
+
+**5. 80% success, 5 passes in a row**
+$0.8^5=0.32768$, about **32.8%**.
+
+**6. Why return an error object instead of raising an exception?**
+The model can read it and fix its call. In our server, a `fax` channel returns the valid choices, `whatsapp` and `sms`.
+
+### Umar
+
+**1. When should you build a workflow instead of an agent?**
+Use a workflow when predictability matters more than flexibility. An agent is worth it when the next step depends on what the last tool returned and you cannot list all the paths beforehand.
+
+**2. 92% per step, 4 steps**
+The probabilities multiply: $0.92\times0.92=0.8464$, and $0.8464^2=0.7164$. So the task succeeds about **72%** of the time, assuming independent steps.
+
+**3. 8 applications and 15 tools**
+Without MCP every application connects to every tool: **120** connections. With MCP each side connects once to the protocol: **23**.
+
+**4. Why can a prompt rule fail where a code gate holds?**
+Injected text in a document can compete with the prompt's instructions. The gate does not read that text to decide: it asks the user. It only protects the tools we put on the side-effect list.
+
+**5. 80% success, 5 passes in a row**
+$p^k=0.8^5\approx$ **0.33**, assuming independent runs. A task that usually works still fails at least once in about two of three sets of five.
+
+**6. Why return an error object instead of raising an exception?**
+A structured error says what went wrong and what is allowed, so the agent can recover on the next step. A raw exception often gives a long technical message. MCP can pass it back as an error result, as our phone-type test showed, but it is harder to act on.
+
+### Najeeb
+
+**1. When should you build a workflow instead of an agent?**
+I would start with a workflow whenever I can draw the process as a flowchart. It usually needs fewer model calls, is easier to debug and has fewer chances to take a wrong action.
+
+**2. 92% per step, 4 steps**
+
+| Step | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Chance all steps so far succeed | 0.920 | 0.846 | 0.779 | 0.716 |
+
+The answer is about **0.716**, assuming independent steps.
+
+**3. 8 applications and 15 tools**
+The count changes from multiplication, $M\times N=120$, to addition, $M+N=23$. That is **97** fewer integrations to build and maintain.
+
+**4. Why can a prompt rule fail where a code gate holds?**
+The model's behaviour can change with wording, language or context. In T7 it did not behave as we expected even with a clear user request. A code check gives the same decision each time for the same approval.
+
+**5. 80% success, 5 passes in a row**
+$0.8\to0.64\to0.512\to0.410\to0.328$. The chance is about **32.8%**, so one successful demo says little about reliability.
+
+**6. Why return an error object instead of raising an exception?**
+It keeps the conversation going with information the model can use. One drawback we saw: these errors have `is_error=False`, so our trace counted them as `ok`. We should flag them in the logs.
