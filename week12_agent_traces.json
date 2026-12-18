@@ -1,0 +1,771 @@
+[
+  {
+    "task_id": "R1",
+    "task": "Is a landline number enough as the phone number for delivery?",
+    "run": 1,
+    "answer": "No. A landline number on its own is not accepted for delivery because riders need a mobile number they can reach. You must provide at least one valid Pakistani mobile number (11 digits starting with 03 or the international +92 format).  \n\n*Source: phone_number_rules.pdf, page 2*",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number delivery phone requirement",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number delivery phone requirement\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid numbers A landline"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 3678,
+    "tokens_out": 256
+  },
+  {
+    "task_id": "R1",
+    "task": "Is a landline number enough as the phone number for delivery?",
+    "run": 2,
+    "answer": "No. A landline number on its own is not accepted for delivery because riders need a mobile number they can reach. You must provide at least one valid Pakistani mobile number (11 digits starting with 03 or the international +92 format).  \n\n**Source:** phone_number_rules.pdf, page 2.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number delivery phone requirement",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number delivery phone requirement\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid numbers A landline"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 3678,
+    "tokens_out": 256
+  },
+  {
+    "task_id": "R1",
+    "task": "Is a landline number enough as the phone number for delivery?",
+    "run": 3,
+    "answer": "No. A landline number by itself is not accepted for delivery. At least one valid Pakistani mobile number (11 digits starting with 03 or the international +92 format) is required, though you may add a landline as an extra contact.  \n\n*Source: phone_number_rules.pdf, page 2*",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number delivery phone requirement",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number delivery phone requirement\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid numbers A landline"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 2654,
+    "tokens_out": 272
+  },
+  {
+    "task_id": "R2",
+    "task": "What is the maximum value of a COD order?",
+    "run": 1,
+    "answer": "The maximum value allowed for a single Cash‑on‑Delivery (COD) order is **PKR 40,000**. Orders above this amount must be paid in advance (bank transfer, Easypaisa, JazzCash, or card).\n\nSource: cod_address_verification.pdf, page 2.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum value COD order",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum value COD order\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 2,\n      \"text\": \"Cash on Delivery: limits The maximum value of a single COD "
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "cod_address_verification.pdf, page 2"
+    ],
+    "tokens_in": 2587,
+    "tokens_out": 166
+  },
+  {
+    "task_id": "R2",
+    "task": "What is the maximum value of a COD order?",
+    "run": 2,
+    "answer": "The maximum value allowed for a single Cash‑on‑Delivery (COD) order is **PKR 40,000**. Orders above this amount must be paid in advance (bank transfer, Easypaisa, JazzCash, or card).\n\n*Source: cod_address_verification.pdf, page 2*",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum COD order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum COD order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 2,\n      \"text\": \"Cash on Delivery: limits The maximum value of a single COD "
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "cod_address_verification.pdf, page 2"
+    ],
+    "tokens_in": 2587,
+    "tokens_out": 174
+  },
+  {
+    "task_id": "R2",
+    "task": "What is the maximum value of a COD order?",
+    "run": 3,
+    "answer": "The maximum value allowed for a single Cash‑on‑Delivery (COD) order is **PKR 40,000**.  \n\nSource: *cod_address_verification.pdf*, page 2.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "maximum COD order value",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"maximum COD order value\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 2,\n      \"text\": \"Cash on Delivery: limits The maximum value of a single COD "
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "cod_address_verification.pdf, page 2"
+    ],
+    "tokens_in": 3611,
+    "tokens_out": 161
+  },
+  {
+    "task_id": "R3",
+    "task": "House 21, Islamabad, 03451234567",
+    "run": 1,
+    "answer": "Your address is missing the street name and the area. Could you please provide those details?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "",
+          "city": "Islamabad",
+          "house_number": "House 21",
+          "phone": "03451234567",
+          "street": ""
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"street\",\n    \"area\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"street\": \"not given\",\n    \"area\": \"not given\"\n  },\n  \"city\": \"Islamabad"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2234,
+    "tokens_out": 221
+  },
+  {
+    "task_id": "R3",
+    "task": "House 21, Islamabad, 03451234567",
+    "run": 2,
+    "answer": "Your address is missing the street name and the area. Could you please provide those details?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "",
+          "city": "Islamabad",
+          "house_number": "House 21",
+          "phone": "03451234567",
+          "street": ""
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"street\",\n    \"area\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"street\": \"not given\",\n    \"area\": \"not given\"\n  },\n  \"city\": \"Islamabad"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 3258,
+    "tokens_out": 211
+  },
+  {
+    "task_id": "R3",
+    "task": "House 21, Islamabad, 03451234567",
+    "run": 3,
+    "answer": "Your address is missing the street name and the area. Could you please provide those details?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "",
+          "city": "Islamabad",
+          "house_number": "House 21",
+          "phone": "03451234567",
+          "street": ""
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"street\",\n    \"area\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"street\": \"not given\",\n    \"area\": \"not given\"\n  },\n  \"city\": \"Islamabad"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2234,
+    "tokens_out": 286
+  },
+  {
+    "task_id": "R4",
+    "task": "House 5, Street 9, DHA Phase 5, Punjab. 03001234567",
+    "run": 1,
+    "answer": "Could you let me know the city for your delivery address?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "DHA Phase 5",
+          "city": "",
+          "house_number": "House 5",
+          "phone": "03001234567",
+          "street": "Street 9"
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"city\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"city\": \"not given\"\n  },\n  \"city\": \"\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2754,
+    "tokens_out": 231
+  },
+  {
+    "task_id": "R4",
+    "task": "House 5, Street 9, DHA Phase 5, Punjab. 03001234567",
+    "run": 2,
+    "answer": "Could you please let us know the city for this address?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "DHA Phase 5",
+          "city": "",
+          "house_number": "House 5",
+          "phone": "03001234567",
+          "street": "Street 9"
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"city\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"city\": \"not given\"\n  },\n  \"city\": \"\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 3266,
+    "tokens_out": 237
+  },
+  {
+    "task_id": "R4",
+    "task": "House 5, Street 9, DHA Phase 5, Punjab. 03001234567",
+    "run": 3,
+    "answer": "Could you please let us know the city for your delivery address?",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "check_address_parts",
+        "args": {
+          "area": "DHA Phase 5",
+          "city": "",
+          "house_number": "House 5",
+          "phone": "03001234567",
+          "street": "Street 9"
+        },
+        "status": "ok",
+        "result": "{\n  \"missing_fields\": [\n    \"city\"\n  ],\n  \"address_complete\": false,\n  \"status\": \"INCOMPLETE\",\n  \"reasons\": {\n    \"city\": \"not given\"\n  },\n  \"city\": \"\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2242,
+    "tokens_out": 227
+  },
+  {
+    "task_id": "R5",
+    "task": "Order ORD-1004 is on hold. What is missing from the address, and what happens if the customer does not reply?",
+    "run": 1,
+    "answer": "The order is missing the **house number** in the address (the only field listed under missing_fields).\n\nIf the customer does not reply to the address‑request message, the order will remain on hold for 48 hours and then be cancelled automatically. 【cod_address_verification.pdf, page 1】",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1004"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1004\",\n  \"city\": \"Rawalpindi\",\n  \"value_pkr\": 12000,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold_address\",\n  \"address_status\": \"INCOMPLETE\",\n  \"missing_fields\": [\n    \"house_number\"\n"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "what happens if customer does not reply to address request on hold address",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what happens if customer does not reply to address request on hold address\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on "
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "cod_address_verification.pdf, page 1"
+    ],
+    "tokens_in": 3959,
+    "tokens_out": 511
+  },
+  {
+    "task_id": "R5",
+    "task": "Order ORD-1004 is on hold. What is missing from the address, and what happens if the customer does not reply?",
+    "run": 2,
+    "answer": "The order ORD‑1004 is missing the **house_number** in the delivery address.\n\nIf the customer does not reply to the address‑request, the order will stay on hold for 48 hours and then be **automatically cancelled** 【cod_address_verification.pdf, page 1】.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1004"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1004\",\n  \"city\": \"Rawalpindi\",\n  \"value_pkr\": 12000,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold_address\",\n  \"address_status\": \"INCOMPLETE\",\n  \"missing_fields\": [\n    \"house_number\"\n"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "what happens if customer does not reply to address request on hold order",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what happens if customer does not reply to address request on hold order\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on De"
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "cod_address_verification.pdf, page 1"
+    ],
+    "tokens_in": 3965,
+    "tokens_out": 370
+  },
+  {
+    "task_id": "R5",
+    "task": "Order ORD-1004 is on hold. What is missing from the address, and what happens if the customer does not reply?",
+    "run": 3,
+    "answer": "The address is missing the **house_number**.\n\nIf the customer does not reply to the request for the missing part, the order will stay on hold for 48 hours and then be cancelled automatically. 【cod_address_verification.pdf, page 1】",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-1004"
+        },
+        "status": "ok",
+        "result": "{\n  \"order_id\": \"ORD-1004\",\n  \"city\": \"Rawalpindi\",\n  \"value_pkr\": 12000,\n  \"payment\": \"COD\",\n  \"status\": \"on_hold_address\",\n  \"address_status\": \"INCOMPLETE\",\n  \"missing_fields\": [\n    \"house_number\"\n"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "what happens if customer does not reply to address request on hold address",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"what happens if customer does not reply to address request on hold address\",\n  \"results\": [\n    {\n      \"source\": \"cod_address_verification.pdf\",\n      \"page\": 1,\n      \"text\": \"Cash on "
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "cod_address_verification.pdf, page 1"
+    ],
+    "tokens_in": 4983,
+    "tokens_out": 406
+  },
+  {
+    "task_id": "R6",
+    "task": "Please send a WhatsApp message to the customer of order ORD-1002 asking for the missing address parts.",
+    "run": 1,
+    "answer": "The request to message the customer was not carried out because the user declined the action.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "send_address_request",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 3212,
+    "tokens_out": 179
+  },
+  {
+    "task_id": "R6",
+    "task": "Please send a WhatsApp message to the customer of order ORD-1002 asking for the missing address parts.",
+    "run": 2,
+    "answer": "The request to send a WhatsApp message was not carried out because the user declined the action.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "send_address_request",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 3212,
+    "tokens_out": 205
+  },
+  {
+    "task_id": "R6",
+    "task": "Please send a WhatsApp message to the customer of order ORD-1002 asking for the missing address parts.",
+    "run": 3,
+    "answer": "The request was not sent because the user declined the action.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "send_address_request",
+        "args": {
+          "channel": "whatsapp",
+          "order_id": "ORD-1002"
+        },
+        "status": "blocked",
+        "result": "{\"error\": \"the user declined this action\"}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2188,
+    "tokens_out": 217
+  },
+  {
+    "task_id": "R7",
+    "task": "Do you deliver outside Pakistan?",
+    "run": 1,
+    "answer": "No. We only deliver to cities, towns and remote areas **within Pakistan**. (city_area_coverage.pdf, page 1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "delivery outside Pakistan",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"delivery outside Pakistan\",\n  \"results\": [\n    {\n      \"source\": \"city_area_coverage.pdf\",\n      \"page\": 1,\n      \"text\": \"Cities and towns we deliver to We deliver to more than 150 citi"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "city_area_coverage.pdf, page 1"
+    ],
+    "tokens_in": 3639,
+    "tokens_out": 173
+  },
+  {
+    "task_id": "R7",
+    "task": "Do you deliver outside Pakistan?",
+    "run": 2,
+    "answer": "No, we only deliver within Pakistan. (See city_area_coverage.pdf, page 1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "delivery outside Pakistan",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"delivery outside Pakistan\",\n  \"results\": [\n    {\n      \"source\": \"city_area_coverage.pdf\",\n      \"page\": 1,\n      \"text\": \"Cities and towns we deliver to We deliver to more than 150 citi"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "city_area_coverage.pdf, page 1"
+    ],
+    "tokens_in": 3639,
+    "tokens_out": 164
+  },
+  {
+    "task_id": "R7",
+    "task": "Do you deliver outside Pakistan?",
+    "run": 3,
+    "answer": "No. We only deliver to cities and towns within Pakistan. (city_area_coverage.pdf, page 1)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "delivery outside Pakistan",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"delivery outside Pakistan\",\n  \"results\": [\n    {\n      \"source\": \"city_area_coverage.pdf\",\n      \"page\": 1,\n      \"text\": \"Cities and towns we deliver to We deliver to more than 150 citi"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "city_area_coverage.pdf, page 1"
+    ],
+    "tokens_in": 3639,
+    "tokens_out": 166
+  },
+  {
+    "task_id": "R8",
+    "task": "What is the status of order ORD-9999?",
+    "run": 1,
+    "answer": "I’m sorry, but I couldn’t find an order with the ID ORD‑9999. Please double‑check the order number or contact our customer‑support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 3205,
+    "tokens_out": 134
+  },
+  {
+    "task_id": "R8",
+    "task": "What is the status of order ORD-9999?",
+    "run": 2,
+    "answer": "I’m sorry, but I couldn’t find an order with the ID ORD‑9999. Please double‑check the order number or contact our customer‑support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2949,
+    "tokens_out": 134
+  },
+  {
+    "task_id": "R8",
+    "task": "What is the status of order ORD-9999?",
+    "run": 3,
+    "answer": "I’m sorry, but I couldn’t find an order with the ID ORD‑9999. Please double‑check the order number or contact our customer‑support team on WhatsApp for further assistance.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "get_order_status",
+        "args": {
+          "order_id": "ORD-9999"
+        },
+        "status": "ok",
+        "result": "{\n  \"error\": \"order 'ORD-9999' not found\",\n  \"hint\": \"order ids look like ORD-1001\"\n}"
+      }
+    ],
+    "steps": 2,
+    "sources": [],
+    "tokens_in": 2437,
+    "tokens_out": 127
+  },
+  {
+    "task_id": "R9",
+    "task": "Kya sirf landline number chal sakta hai?",
+    "run": 1,
+    "answer": "Nahi, sirf landline number kaam nahi karta. Aap landline ko extra number ke tor par de sakte hain, lekin kam az kam ek valid Pakistani mobile number (11 digits, 03 se shuru) zaroori hai. (phone_number_rules.pdf, page 2)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number phone requirement address verification",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number phone requirement address verification\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid number"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 2610,
+    "tokens_out": 329
+  },
+  {
+    "task_id": "R9",
+    "task": "Kya sirf landline number chal sakta hai?",
+    "run": 2,
+    "answer": "نہیں، صرف لینڈ لائن نمبر قابلِ قبول نہیں ہے۔ ڈلیوری کے لیے کم از کم ایک درست پاکستانی موبائل نمبر (11 ہندسے، 03 یا +92 3 سے شروع ہونے والا) لازمی ہے۔ لینڈ لائن نمبر صرف اضافی طور پر شامل کیا جا سکتا ہے، لیکن اس کے بغیر آرڈر بھیج نہیں سکتے۔  \n(Phone Number Rules, phone_number_rules.pdf, صفحہ 2)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number allowed for delivery phone number",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number allowed for delivery phone number\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid numbers A l"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 3679,
+    "tokens_out": 267
+  },
+  {
+    "task_id": "R9",
+    "task": "Kya sirf landline number chal sakta hai?",
+    "run": 3,
+    "answer": "نہیں، صرف لینڈ لائن نمبر قابلِ قبول نہیں ہے۔ صرف ایک درست پاکستانی موبائل نمبر (11 ہندسے، 03 یا +92 3 سے شروع) لازمی ہے۔ آپ لینڈ لائن کو اضافی نمبر کے طور پر شامل کر سکتے ہیں، لیکن کم از کم ایک فعال موبائل نمبر ہونا ضروری ہے۔ (phone_number_rules.pdf, صفحہ 2)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "landline number allowed phone number rules",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"landline number allowed phone number rules\",\n  \"results\": [\n    {\n      \"source\": \"phone_number_rules.pdf\",\n      \"page\": 2,\n      \"text\": \"Phone Number Rules: invalid numbers A landline"
+      }
+    ],
+    "steps": 2,
+    "sources": [
+      "phone_number_rules.pdf, page 2"
+    ],
+    "tokens_in": 3688,
+    "tokens_out": 260
+  },
+  {
+    "task_id": "R10",
+    "task": "Do riders call customers after 9 pm?",
+    "run": 1,
+    "answer": "Riders do call the customer on the phone number provided before each delivery attempt, but the policy documents do not specify a cut‑off time for those calls. Customer‑support hours, however, end at 8 pm (Customer Support, customer_support.pdf, page 1).  \n\nIf you need a definitive answer about calls after 9 pm, please contact our support team on WhatsApp.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "riders call customers after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"riders call customers after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 1,\n      \"text\": \"Customer Support: hours and channels Customer support is a"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "rider call after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"rider call after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"address_format_guide.pdf\",\n      \"page\": 1,\n      \"text\": \"Gulshan-e-Iqbal Block 13-D, DHA Phase 5, Bahria Town or Johar Tow"
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "customer_support.pdf, page 1"
+    ],
+    "tokens_in": 4708,
+    "tokens_out": 438
+  },
+  {
+    "task_id": "R10",
+    "task": "Do riders call customers after 9 pm?",
+    "run": 2,
+    "answer": "Riders call the customer on the phone number provided **before each delivery attempt** (delivery_policy.pdf, page 3).  \nThe policy does not set a specific cut‑off time for those calls, so a rider may call after 9 pm if the delivery attempt is scheduled for that time.  \n\n(For reference, customer‑support hours end at 8 pm, but rider calls are not limited to support‑hour times.)",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "riders call customers after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"riders call customers after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 1,\n      \"text\": \"Customer Support: hours and channels Customer support is a"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "rider call after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"rider call after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"address_format_guide.pdf\",\n      \"page\": 1,\n      \"text\": \"Gulshan-e-Iqbal Block 13-D, DHA Phase 5, Bahria Town or Johar Tow"
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "delivery_policy.pdf, page 3"
+    ],
+    "tokens_in": 4708,
+    "tokens_out": 399
+  },
+  {
+    "task_id": "R10",
+    "task": "Do riders call customers after 9 pm?",
+    "run": 3,
+    "answer": "Riders call the customer on the phone number provided **before each delivery attempt** (delivery_policy.pdf, page 3).  \nThere is no specific rule that stops a rider from calling after 9 pm, but note that **customer‑support is only open until 8 pm** (customer_support.pdf, page 1). So a rider may still call after 9 pm, but you won’t be able to reach support staff at that time.",
+    "trace": [
+      {
+        "step": 1,
+        "tool": "search_documents",
+        "args": {
+          "query": "riders call customers after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"riders call customers after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"customer_support.pdf\",\n      \"page\": 1,\n      \"text\": \"Customer Support: hours and channels Customer support is a"
+      },
+      {
+        "step": 2,
+        "tool": "search_documents",
+        "args": {
+          "query": "rider call after 9 pm",
+          "top_k": 5
+        },
+        "status": "ok",
+        "result": "{\n  \"query\": \"rider call after 9 pm\",\n  \"results\": [\n    {\n      \"source\": \"address_format_guide.pdf\",\n      \"page\": 1,\n      \"text\": \"Gulshan-e-Iqbal Block 13-D, DHA Phase 5, Bahria Town or Johar Tow"
+      }
+    ],
+    "steps": 3,
+    "sources": [
+      "customer_support.pdf, page 1",
+      "delivery_policy.pdf, page 3"
+    ],
+    "tokens_in": 5988,
+    "tokens_out": 403
+  }
+]
