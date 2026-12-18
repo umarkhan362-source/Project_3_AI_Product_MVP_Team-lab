@@ -1,0 +1,11 @@
+{
+  "doc_dirs": [
+    "/kaggle/input/datasets/umarkhanumar786/your-team-documents/your-team-documents"
+  ],
+  "chunk_size": 800,
+  "overlap": 150,
+  "staff_only": [
+    "rider_guidelines.md"
+  ],
+  "filter_injections": true
+}
