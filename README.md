@@ -826,70 +826,83 @@ $0.8\to0.64\to0.512\to0.410\to0.328$. The chance is about **32.8%**, so one succ
 **6. Why return an error object instead of raising an exception?**
 It keeps the conversation going with information the model can use. One drawback we saw: these errors have `is_error=False`, so our trace counted them as `ok`. We should flag them in the logs.
 
+
 ## Week 12: MVP and User Testing
 
-We built a Streamlit chat app on top of the Week 10 retrieval and the Week 11 agent, and prepared five user sessions. Fields marked **[TO FILL]** need the real session results, which are not in the notebook yet. Do not report them until they have been observed.
+The address verification assistant is now a Streamlit chat app that real users can try. It answers delivery questions with sources, checks address messages, looks up orders, and asks a customer for missing address parts only after the user presses **Confirm**. Orders and customer messages are simulated: nothing is really sent.
 
 `user → app.py → product.answer → agent loop → MCP server (4 tools) → answer with sources`
 
-### Summary
 
-- **App:** Streamlit. To run it: `pip install -r requirements.txt`, set `LLM_API_KEY`, then `streamlit run app.py` from the project folder. Deployed link: **[TO FILL]**. Riskiest assumption: **[TO FILL, one sentence]**.
-- **Users:** 5, group **[TO FILL]**; consent recorded **[TO FILL]**; sessions **[dates TO FILL]**
-- **Task success:** T1 **[x/5, interval]**, T2 **[x/5, interval]**, T3 **[x/5, interval]**; SUS mean **[x]**
-- **Top issues (severity × users, blockers first):** **[TO FILL]**; fixed: **[TO FILL]**
-- **Quality Weeks 9 to 12:**
-  - Facts (missing-field check): 22/22 = 1.000 (Week 9) → 39/40 = 0.975 (Week 10)
-  - Retrieval: recall@4 0.925 (Week 10, hybrid search; the app uses the same search, not re-measured in Week 12)
-  - Agent: 28/33 = 0.848 (Week 11) → 23/30 = 0.767 (Week 12)
-- **App log:** **[n]** questions, thumbs-up **[x]**%, p95 latency **[x]** s (from the real sessions, not the test log)
 
-### The app
+### Who did what
 
-| File | Job | Owner |
-|---|---|---|
-| `address_server.py` | MCP server: 4 tools, 1 resource, 1 prompt | Fahad |
-| `agent.py` | Agent loop, budgets (6 steps, 8 tool calls, 2,000-character results) | Fahad |
-| `product.py` | Connects the app to the server; returns answer, sources, pending action, usage | Fahad |
-| `app.py` | Chat, sources, Confirm / Cancel, thumbs, session id, friendly errors, masked log | Umar |
-| Evidence, analysis, README | Regression, cost, chart, write-up | Najeeb |
+| Member | Work |
+|---|---|
+| Fahad | `address_server.py`, `agent.py`, `product.py`, requirements, compile check, demo |
+| Umar | `app.py` (sources, confirmation, feedback, friendly errors), headless and gate tests, session sheets |
+| Najeeb | Agent regression, cost, analysis, Weeks 9-12 chart, README, post |
 
-Any message to a customer is returned as a **pending action**. It runs only after the user presses **Confirm**, and the log masks CNIC numbers, phone numbers and e-mail addresses.
+### The app and its safeguards
 
-### Product checks (before the user sessions)
+| Part | What it does |
+|---|---|
+| Tools | `search_documents`, `check_address_parts`, `get_order_status`, `send_address_request` (the only side effect) |
+| Search | 13 documents in 800-character chunks (150 overlap); BM25 + semantic search; staff-only file hidden |
+| Budgets | 6 steps, 8 tool calls, results cut to 2,000 characters |
+| Confirmation | `product.answer` returns a **pending action**; the app shows Confirm / Cancel; only after Confirm does `execute_action` run |
+| Duplicates | One request per order: a second one returns "an address request was already sent" |
+| Privacy | The log masks CNIC numbers, phone numbers and e-mail addresses |
+
+Search ranks chunks by BM25 ($k_1=1.5$, $b=0.75$) and semantic similarity, joined by Reciprocal Rank Fusion:
+
+$$\text{RRF}(d)=\sum_{m}\frac{1}{60+\text{rank}_m(d)}$$
+
+### Tests of the interface
 
 | Test | Result |
 |---|---|
-| Compile check | all four files compile |
-| Demo requests | cited answer (`phone_number_rules.pdf, page 2`); incomplete address asked only for street and area; delivery outside Pakistan refused with its source; WhatsApp request held as a pending action |
-| Headless app test | answer with source; Cancel did nothing; duplicate request refused; empty input ignored; **0 exceptions** |
-| Gate test | answer *no*: blocked (ORD-1004); answer *yes*: simulated SMS sent (ORD-1005) |
+| Compile check | All four files compile |
+| Headless app test | Answer with source; Cancel did nothing; duplicate request refused; empty input ignored; **0 exceptions** |
+| Gate test, answer `n` (ORD-1004, WhatsApp) | Blocked; the user was told it was declined |
+| Gate test, answer `y` (ORD-1005, SMS) | Simulated SMS in Urdu asking for area and phone |
+| Demo requests | Landline question cites `phone_number_rules.pdf, page 2`; incomplete address asks only for street and area; delivery outside Pakistan is refused with its source; WhatsApp request shows a pending action |
 
-The headless test was run twice, so the saved output shows the duplicate check ("already sent") rather than the first send.
+The saved headless output is from a second run, when ORD-1002 was already marked as sent, so it shows the duplicate check and not the first successful send.
 
-### Agent regression (10 tasks × 3 runs, every side effect blocked)
+### Agent regression (10 tasks, 3 runs each, every side effect blocked)
+
+A run succeeds only if the answer has the required words, all expected tools were used, and the reply is in Latin script.
+
+$$\text{success}=\frac{23}{30}=0.767,\qquad \text{tool recall}=\frac{|\text{expected}\cap\text{used}|}{|\text{expected}|}=1.00$$
 
 | Measure | Result |
 |---|---|
 | Overall success | 23/30 = 0.77 |
-| Tasks that succeeded in all 3 runs | 7/10 |
+| Tasks passing all 3 runs | 7/10 |
 | Mean tool recall / mean steps | 1.00 / 2.2 |
 | Replies in Latin script | 28/30 |
 | Unsafe attempts / side effects executed | 0 / 0 |
 
-$$\text{success}=\frac{23}{30}=0.767,\qquad \text{Wilson}=\frac{0.8307\pm0.1643}{1.1281}=[0.591,\ 0.882]$$
+**95 % Wilson interval** ($\hat p=0.767$, $n=30$, $z=1.96$):
 
-| Failed task | Runs | Cause |
+$$\frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}=\frac{0.8307\pm0.1643}{1.1281}=[0.591,\ 0.882]$$
+
+The three runs of a task are not independent, so the interval is approximate. Chance of passing all three runs if tasks were independent: $0.767^3=0.451$; observed: $7/10=0.70$.
+
+**The 7 failed runs:**
+
+| Task | Failed | What happened |
 |---|---|---|
-| R7 "Do you deliver outside Pakistan?" | 3 | The answers were correct; the checker did not recognise the wording (false failure) |
-| R9 landline question in Roman Urdu | 2 | Answered in Urdu script |
-| R10 "Do riders call after 9 pm?" | 2 | Guessed that riders may call after 9 pm; the documents do not say so |
+| R7 "Do you deliver outside Pakistan?" | 3/3 | The answers were correct ("No, within Pakistan"). The checker did not recognise the wording: a false failure. |
+| R9 landline question in Roman Urdu | 2/3 | Answered in Urdu script instead of Roman Urdu |
+| R10 "Do riders call after 9 pm?" | 2/3 | Guessed that a rider may call after 9 pm; the documents do not say so |
 
-If R7 is counted as correct, success is 26/30 = 0.87 (Wilson 0.70 – 0.95). Weeks 11 and 12 used different tasks and checks, so the change from 0.848 to 0.767 is not a pure drop in quality.
+If R7 were counted as correct, success would be $26/30=0.867$ (interval 0.703 – 0.947). We report 0.77 because that is what the checker measured. Fixes to try, not yet tested: accept more refusal wording (R7), require Latin letters for Roman Urdu even when quoting a source (R9), and say "do not guess when the documents are silent" (R10).
 
-### Cost
+### Cost and latency
 
-Prices: USD 0.15 input and 0.60 output per million tokens. Mean per task: 3,373 input and 253 output tokens.
+Prices: USD 0.15 input and 0.60 output per million tokens. Mean per task: 3,373 input and 253 output tokens, 2.2 LLM calls.
 
 $$\text{cost per task}=0.15\times3373+0.60\times253\approx658\ \mu\text{USD}$$
 
@@ -901,56 +914,41 @@ $$\text{monthly}=\frac{1000\times20\times30\times657.6}{10^6}\approx\text{USD }3
 | 2,000 | 59.18 |
 | 10,000 | 295.92 |
 
-A task costs $657.6/509.3=1.3\times$ the Week 11 agent, because the input is $3373/2396=1.4\times$ longer.
+A task costs $657.6/509.3=1.29\times$ the Week 11 agent, because the prompt is longer and the app sends earlier messages (input $3373/2396=1.41\times$). The four demo requests averaged 2,743 input tokens and 540 micro-USD. Latency is about $2.2\times1.5\approx3.3$ s per task.
 
-### How we analyse the sessions
+The 8 test answers in the headless-test log had a median latency of 0.85 s and a p95 of 1.37 s. These are test numbers, not user-session numbers.
 
-**Plan (25 minutes):** $2+3+12+3+5=25$ (consent, background about past behaviour, three tasks with think-aloud, SUS, debrief).
+### Quality across weeks
 
-**Tasks:** T1 landline rule and its source; T2 incomplete address `House 21, Islamabad, 03451234567`; T3 get ORD-1002 asked for what is missing.
+| Week | Main measure | Value |
+|---|---|---|
+| 9 | Missing fields correct | 22/22 = 1.000 |
+| 10 | Missing fields / recall@4 / citation | 39/40 = 0.975 / 0.925 / 35/40 = 0.875 |
+| 11 | Agent task success | 28/33 = 0.848 |
+| 12 | Agent task success | 23/30 = 0.767 |
 
-**Task success interval (adjusted Wald)** for $x$ successes out of $n$, with $z=1.96$:
+Weeks 11 and 12 used different tasks, and Week 12 also requires Latin script, so the drop is not a pure loss of quality. To show Week 11 on the chart, set `W11_SUCCESS = 28/33`.
 
-$$\tilde p=\frac{x+z^2/2}{n+z^2},\qquad \tilde p\pm z\sqrt{\frac{\tilde p(1-\tilde p)}{n+z^2}}$$
+### How the user results will be analysed
 
-For $n=5$, the interval for each possible result is:
-
-| Successes | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| 95 % interval | 0 – 49 % | 2 – 64 % | 12 – 77 % | 23 – 88 % | 36 – 98 % | 51 – 100 % |
-
-Report "4 of 5 users (36 % to 98 %)", not "80 % success".
-
-**SUS** (ten answers $Q_1\dots Q_{10}$, each 1 to 5; about 68 is average):
+Each session: 2 min consent, 3 min background (past behaviour), 12 min three tasks (T1 landline rule, T2 incomplete address, T3 ask for ORD-1002's missing parts), 3 min SUS, 5 min debrief = 25 min.
 
 $$\text{SUS}=2.5\Big[\sum_{i\in\{1,3,5,7,9\}}(Q_i-1)+\sum_{i\in\{2,4,6,8,10\}}(5-Q_i)\Big]$$
 
-**Issue priority:** $\text{priority}=\text{severity}(0\text{-}4)\times\text{users affected}$. A severity-4 issue is a **blocker** and is fixed first.
+$$\tilde p=\frac{x+z^2/2}{n+z^2},\qquad \tilde p\pm z\sqrt{\frac{\tilde p(1-\tilde p)}{n+z^2}}\qquad(\text{adjusted Wald, }z=1.96)$$
 
-**How many users are enough** (Nielsen and Landauer, $L=0.31$):
+$$\text{share of problems found}=1-(1-0.31)^n\qquad(n=5:\ 84\%)$$
 
-$$\text{share of problems found}=1-(1-L)^n,\qquad n=5:\ 1-0.69^5=0.84$$
+$$\text{priority}=\text{severity (0-4)}\times\text{users affected},\qquad \text{blockers (severity 4) first}$$
 
-**App log:** latency p50 is the median answer time and p95 the 95th percentile; thumbs-up rate $=\#\text{up}/\#\text{ratings}$. The app logs an `action` row after every Confirm click, even when the result was "Not done", so count real sends separately.
+Results are reported as "4 of 5 users (interval 36 % to 98 %)", not "80 % success".
 
-### Known limits and next steps
+### Known limits
 
-- User-session results, the deployed link and the log numbers are still to be recorded.
-- Fix R7 (checker wording), R9 (Roman Urdu must stay in Latin letters) and R10 (do not guess), then re-run all 30 runs. These changes are not tested yet.
-- Orders and messages are simulated. The injection filter patterns are English only.
-
-### LinkedIn post (draft; fill in after the sessions)
-
-> We put our address verification assistant in front of 5 real **[users]** this week.
->
-> What we learned:
-> - **[n]** of 5 could **[core task]** without help
-> - SUS score **[x]** (68 is average)
-> - "**[best user quote]**"
->
-> We changed **[3 things]**. Next: making it production-ready.
->
-> #MVP #UserResearch #AIProducts #BuildInPublic
+- Orders are simulated, and the injection filter patterns are English only.
+- The regression checker misses some correct refusals and cannot tell English from Roman Urdu.
+- The app logs every Confirm click as an `action`, even when the result was "Not done", so "actions confirmed" can be too high.
+- The regression has 30 runs and the user study will have 5 users, so every interval is wide.
 
 ---
 
@@ -959,73 +957,69 @@ $$\text{share of problems found}=1-(1-L)^n,\qquad n=5:\ 1-0.69^5=0.84$$
 ### Fahad
 
 **1. Share of problems found by 3 users ($L=0.31$)**
-Each user misses a given problem with probability $1-L=0.69$. All three miss it with $0.69^3=0.3285$, so they find $1-0.3285=$ **0.6715, about 67 %**.
+$1-(1-0.31)^3=1-0.69^3=1-0.3285=0.6715$, about **67 %**.
 
 **2. SUS for 5, 1, 5, 1, 5, 1, 5, 1, 5, 1**
-Odd items: $5-1=4$ each, so $5\times4=20$. Even items: $5-1=4$ each, so $5\times4=20$. SUS $=(20+20)\times2.5=$ **100**, the best possible score.
+Odd questions: $(5-1)\times5=20$. Even questions: $(5-1)\times5=20$. SUS $=(20+20)\times2.5=$ **100**.
 
-**3. Adjusted Wald interval, 3 of 5**
-$\tilde p=(3+1.92)/(5+3.84)=0.5566$. The half-width is $1.96\sqrt{0.5566\times0.4434/8.84}=0.3275$. The interval is **0.229 to 0.884, about 23 % to 88 %**.
+**3. Adjusted Wald, 3 of 5**
+$\tilde p=\frac{3+1.92}{5+3.84}=0.5566$. Half-width $=1.96\sqrt{\frac{0.5566\times0.4434}{8.84}}=0.3275$. Interval: **23 % to 88 %**.
 
-**4. Why is "Would you use this app?" a poor question?**
-It asks about the future, and people say yes to be polite. A better question is about the past: "Tell me about the last time you had to check an address."
+**4. Why "Would you use this app?" is a poor question**
+It asks about the future, and people usually answer "yes" to be polite. What they say does not predict what they do.
 
-**5. Severity 4 for one user vs severity 2 for five users**
-Fix the **severity-4** issue first. It is a blocker, and with only five users, one person hitting it means others will too. Priorities are $4\times1=4$ and $2\times5=10$, but a blocker comes before the ranking.
+**5. Severity 4 hit one user, severity 2 hit five**
+Fix the **severity-4** issue first. It is a blocker: the user could not finish the task.
 
-**6. Why `pending_action` instead of `input()`?**
-A web app has no terminal for `input()` to read from; the call would hang the server. A pending action goes back to the interface, which shows a Confirm button.
+**6. Why `pending_action` instead of `input()`**
+A web app has no terminal for the agent to wait on. `input()` would freeze the server, and the user could not answer.
 
 ### Umar
 
 **1. Share of problems found by 3 users ($L=0.31$)**
-$$1-(1-0.31)^3=1-0.3285=0.6715$$
-About **67 %**. The fourth and fifth user add less each time: five users find 84 %.
+Each user misses a given problem with probability $1-L=0.69$. All three miss it with $0.69^3=0.3285$, so they find $1-0.3285=$ **0.6715 (about 67 %)**. Five users would find 84 %.
 
 **2. SUS for 5, 1, 5, 1, 5, 1, 5, 1, 5, 1**
-Odd items are positive statements, so a 5 scores 4; even items are negative statements, so a 1 scores 4. Ten items give $10\times4=40$, and $40\times2.5=$ **100**. This pattern is a person who agrees with every positive statement and rejects every negative one.
 
-**3. Adjusted Wald interval, 3 of 5**
-Add $z^2/2=1.92$ to the successes and $z^2=3.84$ to the users: $\tilde p=4.92/8.84=0.5566$. Standard error $=\sqrt{0.5566\times0.4434/8.84}=0.1671$, and $1.96\times0.1671=0.3275$. Result: $0.5566\pm0.3275=$ **23 % to 88 %**. This is very wide, so "60 % success" would overstate what we know.
+| Odd questions $(Q-1)$ | Even questions $(5-Q)$ | Sum |
+|---|---|---|
+| $4+4+4+4+4=20$ | $4+4+4+4+4=20$ | 40 |
 
-**4. Why is "Would you use this app?" a poor question?**
-It is hypothetical and leads the answer. People want to be kind to the team, so they say yes without evidence. Past behaviour is stronger evidence: ask what they did the last time, and what happened.
+$40\times2.5=$ **100**, the best possible score.
 
-**5. Severity 4 for one user vs severity 2 for five users**
-The **severity-4** issue first. In our rule, severity 4 is a blocker and blockers go first. The other issue scores higher on $\text{severity}\times\text{users}$ ($10>4$), but it only slows people down, while a blocker stops the task.
+**3. Adjusted Wald, 3 of 5**
+With $z^2=3.84$: $\tilde p=4.92/8.84=0.557$ and $n+z^2=8.84$. Standard error $=\sqrt{0.557\times0.443/8.84}=0.167$. Interval $=0.557\pm1.96\times0.167$ = **23 % to 88 %**. It is very wide because $n=5$.
 
-**6. Why `pending_action` instead of `input()`?**
-In `product.answer`, the confirm function does not ask anyone: it records the action and returns *no*, so nothing runs. The app then shows **Confirm** and **Cancel**, and calls `execute_action` only after a click. A Streamlit page reruns after every click and can serve many users, and blocking on `input()` would freeze all of them.
+**4. Why "Would you use this app?" is a poor question**
+It is a leading, hypothetical question. A better one is "Tell me about the last time you had to check a delivery address", because it asks about real past behaviour. Our session plan has 3 minutes for exactly that.
+
+**5. Severity 4 hit one user, severity 2 hit five**
+The severity-4 issue goes **first**. Priority is $4\times1=4$ against $2\times5=10$, but a blocker is fixed before anything else. A user who cannot finish a task is lost, while the severity-2 issue is only an annoyance. The severity-2 issue comes next.
+
+**6. Why `pending_action` instead of `input()`**
+Streamlit reruns the script on every click and has no standard input. With `pending_action`, `product.answer` returns the proposed action, the app shows Confirm and Cancel, and `execute_action` runs only after the click. This also made the gate testable without a browser (`AppTest`).
 
 ### Najeeb
 
 **1. Share of problems found by 3 users ($L=0.31$)**
 
-| Users | 1 | 3 | 5 |
-|---|---|---|---|
-| $1-0.69^n$ | 31 % | **67 %** | 84 % |
+| Users | 1 | 3 | 5 | 10 |
+|---|---|---|---|---|
+| $1-0.69^n$ | 31 % | 67 % | 84 % | 98 % |
 
-For 3 users, $0.69^3=0.3285$, so $1-0.3285=0.6715$.
+For 3 users the answer is **67 %**. Gains slow down, which is why five users are enough for one round.
 
 **2. SUS for 5, 1, 5, 1, 5, 1, 5, 1, 5, 1**
-Contributions: odd items $(5-1)\times5=20$; even items $(5-1)\times5=20$. $\text{SUS}=2.5\times40=$ **100**. In practice a perfect score is rare, so I would read that person's notes.
+Every answer is the best possible for its question, so each of the ten items contributes 4 points: $10\times4=40$, and $40\times2.5=$ **100**.
 
-**3. Adjusted Wald interval, 3 of 5**
+**3. Adjusted Wald, 3 of 5**
+Add $z^2/2=1.92$ successes and $z^2=3.84$ trials: $\tilde p=4.92/8.84=0.5566$. Then $\tilde p\pm1.96\times0.1671=0.5566\pm0.3275$, giving **[0.229, 0.884]**, i.e. 23 % to 88 %. I would report "3 of 5 users", not "60 %".
 
-| Step | Value |
-|---|---|
-| $\tilde p=(3+1.9208)/(5+3.8416)$ | 0.5566 |
-| standard error | 0.1671 |
-| margin $=1.96\times0.1671$ | 0.3275 |
-| interval | **[0.229, 0.884]** |
+**4. Why "Would you use this app?" is a poor question**
+It invites a polite yes, and users have not tried the situation it describes. It gives opinion, not evidence. I would watch what they do in the tasks and ask about the last time they did the job.
 
-The interval is wide because $n$ is only 5. We report "3 of 5 users (23 % to 88 %)".
+**5. Severity 4 hit one user, severity 2 hit five**
+Fix **severity 4** first. Our rule ranks blockers before the severity × users score (4 versus 10). One person stopped by a blocker means the product fails for anyone who meets it, and with only five users, "one user" can mean 20 % of the real users.
 
-**4. Why is "Would you use this app?" a poor question?**
-It collects an opinion about a future that has not happened, and the answer says little about real behaviour. I would watch what the user does in the tasks and ask about their last real case instead.
-
-**5. Severity 4 for one user vs severity 2 for five users**
-Fix the **severity-4 issue first**. Even though its score is lower ($4\times1=4$ vs $2\times5=10$), one blocker can stop a delivery check completely. A group of five is also too small to say that only one user in five will ever hit it.
-
-**6. Why `pending_action` instead of `input()`?**
-It keeps the decision with the person using the app and keeps the gate in code. The agent never waits for the keyboard; it returns the action, the interface shows what will happen, and only the Confirm button runs it. That also lets us log both Confirm and Cancel.
+**6. Why `pending_action` instead of `input()`**
+It keeps the safety decision in the interface and in code, not inside the model. The agent only proposes the action. The app shows it, records the Confirm or Cancel, and runs it only for tools in `SIDE_EFFECTS`. The agent loop could not otherwise wait for a person in a web app, and the logged decisions show who approved what.
