@@ -1,6 +1,0 @@
-streamlit>=1.40
-mcp==2.2.0
-openai>=1.50
-pypdf
-numpy
-sentence-transformers
